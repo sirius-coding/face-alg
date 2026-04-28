@@ -10,7 +10,7 @@ URL="https://github.com/deepinsight/insightface/releases/download/v0.7/${MODEL_N
 
 mkdir -p "$MODEL_ROOT"
 
-if [ -d "$MODEL_DIR" ] && [ -f "$MODEL_DIR/det_10g.onnx" ] && [ -f "$MODEL_DIR/w600k_r50.onnx" ]; then
+if { [ -d "$MODEL_DIR" ] && [ -f "$MODEL_DIR/det_10g.onnx" ] && [ -f "$MODEL_DIR/w600k_r50.onnx" ]; } || { [ -f "$MODEL_ROOT/det_10g.onnx" ] && [ -f "$MODEL_ROOT/w600k_r50.onnx" ]; }; then
   echo "insightface model already ready: $MODEL_DIR"
   exit 0
 fi
@@ -36,6 +36,11 @@ rm -rf "$MODEL_DIR"
 unzip -o "$ZIP_PATH" -d "$MODEL_ROOT" >/dev/null
 
 if [ ! -f "$MODEL_DIR/det_10g.onnx" ] || [ ! -f "$MODEL_DIR/w600k_r50.onnx" ]; then
+  # Some archives unpack directly into MODEL_ROOT.
+  if [ -f "$MODEL_ROOT/det_10g.onnx" ] && [ -f "$MODEL_ROOT/w600k_r50.onnx" ]; then
+    echo "insightface model ready: $MODEL_ROOT"
+    exit 0
+  fi
   echo "downloaded archive is incomplete: $MODEL_DIR" >&2
   exit 1
 fi

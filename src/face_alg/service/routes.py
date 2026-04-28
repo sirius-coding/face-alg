@@ -120,9 +120,14 @@ def model_status(state: AppState = Depends(state_dep)) -> dict:
 @router.get("/health/ready")
 def health_ready(state: AppState = Depends(state_dep)) -> dict:
     status = state.pipeline.model_status()
+    root = Path.home() / ".insightface" / "models"
+    insightface_ready = (
+        ((root / "buffalo_l" / "det_10g.onnx").exists() and (root / "buffalo_l" / "w600k_r50.onnx").exists())
+        or ((root / "det_10g.onnx").exists() and (root / "w600k_r50.onnx").exists())
+    )
     checks = {
         "ferplus_model": Path(settings.emotion_model_path).exists(),
-        "insightface_model": (Path.home() / ".insightface" / "models" / "buffalo_l" / "det_10g.onnx").exists(),
+        "insightface_model": insightface_ready,
         "websocket_runtime": True,
     }
     ready = all(checks.values())

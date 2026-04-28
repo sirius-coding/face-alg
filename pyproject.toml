@@ -9,6 +9,7 @@ description = "Realtime multimodal video recognition service (USB/RTSP/ONVIF)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+  "setuptools>=68,<81",
   "fastapi>=0.110.0",
   "uvicorn>=0.29.0",
   "websockets>=12.0",

@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import math
+import os
 import time
 from collections import deque
 from dataclasses import dataclass, field
+from pathlib import Path
+import shutil
 
 import numpy as np
 
@@ -73,11 +76,30 @@ class VisionTaskRunner:
     def _load_insightface(self):
         if not settings.use_retinaface_arcface:
             return None, "disabled"
-        from pathlib import Path
+        os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
-        model_dir = Path.home() / ".insightface" / "models" / "buffalo_l"
-        if not model_dir.exists():
+        root = Path.home() / ".insightface" / "models"
+        model_dir = root / "buffalo_l"
+        candidate_dirs = [model_dir, root]
+        found = False
+        for model_dir in candidate_dirs:
+            if (model_dir / "det_10g.onnx").exists() and (model_dir / "w600k_r50.onnx").exists():
+                found = True
+                break
+        if not found:
             return None, "model-not-downloaded"
+
+        # Normalize layout: some manual downloads unpack directly under ~/.insightface/models.
+        src_root = root
+        dst_root = root / "buffalo_l"
+        try:
+            dst_root.mkdir(parents=True, exist_ok=True)
+            for file in src_root.glob("*.onnx"):
+                target = dst_root / file.name
+                if not target.exists():
+                    shutil.copy2(file, target)
+        except Exception:
+            return None, "model-layout-error"
         try:
             from insightface.app import FaceAnalysis  # type: ignore
         except Exception:
@@ -108,7 +130,7 @@ class VisionTaskRunner:
         except Exception:
             return None, "missing-deepsort"
         try:
-            tracker = DeepSort(max_age=20, n_init=2, max_cosine_distance=0.2)
+            tracker = DeepSort(max_age=20, n_init=2, max_cosine_distance=0.2, embedder=None)
             return tracker, "ready"
         except Exception:
             return None, "init-failed"
