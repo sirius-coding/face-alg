@@ -1,0 +1,8 @@
+app_name: Multimodal Video Recognition
+pipeline_fps: 15
+inference_backend: onnxruntime
+max_event_buffer: 5000
+risk_thresholds:
+  eye_closure_ratio_high: 0.30
+  gaze_off_ratio_high: 0.40
+  large_motion_ratio_high: 0.30

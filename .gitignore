@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+models/face_registry.json
+models/*.onnx
+models/*.zip
+models/*.part

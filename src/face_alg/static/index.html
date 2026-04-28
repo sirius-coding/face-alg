@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>多模态视频识别控制台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>多模态视频识别控制台</h1>
+    <p>生产模式优先：真实视觉算法 + ONNX可选模型 + USB设备枚举 + 实时视频分析叠加</p>
+  </header>
+
+  <main class="grid">
+    <section class="panel">
+      <h2>视频源管理</h2>
+      <form id="stream-form" class="form">
+        <label>类型
+          <select id="stream-type">
+            <option value="usb">USB</option>
+            <option value="rtsp">RTSP</option>
+            <option value="onvif">ONVIF</option>
+          </select>
+        </label>
+
+        <label>USB设备
+          <select id="usb-device"></select>
+        </label>
+
+        <label>来源
+          <input id="stream-source" placeholder="USB填0，RTSP/ONVIF填URL" required />
+        </label>
+
+        <label>名称
+          <input id="stream-name" placeholder="cam-lobby" />
+        </label>
+        <label>宽度
+          <input id="stream-width" type="number" min="320" max="3840" value="1280" />
+        </label>
+        <label>高度
+          <input id="stream-height" type="number" min="240" max="2160" value="720" />
+        </label>
+        <label>目标FPS
+          <input id="stream-fps" type="number" min="1" max="60" value="25" />
+        </label>
+
+        <button type="submit">创建视频源</button>
+      </form>
+
+      <div class="toolbar">
+        <button id="refresh-usb">刷新USB设备</button>
+        <button id="refresh-streams">刷新流列表</button>
+      </div>
+      <div id="streams" class="list"></div>
+    </section>
+
+    <section class="panel">
+      <h2>人脸库管理</h2>
+      <form id="face-form" class="form">
+        <label>姓名
+          <input id="face-name" required />
+        </label>
+        <label>图片(base64或占位符,逗号分隔)
+          <input id="face-images" placeholder="data:image/... 或 img_1,img_2" />
+        </label>
+        <label>Meta(JSON)
+          <input id="face-meta" placeholder='{"team":"ops"}' />
+        </label>
+        <button type="submit">注册人脸</button>
+      </form>
+      <div class="toolbar">
+        <button id="refresh-faces">刷新人脸库</button>
+      </div>
+      <div id="faces" class="list"></div>
+    </section>
+
+    <section class="panel wide">
+      <h2>实时分析视频</h2>
+      <div class="toolbar">
+        <label>当前流ID
+          <input id="active-stream-id" placeholder="先创建或选择流" />
+        </label>
+        <label>视频质量
+          <input id="video-jpeg-quality" type="number" min="40" max="100" value="90" />
+        </label>
+        <label>文字大小
+          <input id="video-font-scale" type="number" min="0.4" max="1.8" step="0.1" value="0.7" />
+        </label>
+        <button id="connect-ws">连接分析</button>
+        <button id="disconnect-ws">断开分析</button>
+        <button id="pull-events">拉取最近事件</button>
+      </div>
+
+      <div class="video-wrap">
+        <img id="live-video" alt="实时分析视频" />
+      </div>
+
+      <div id="metrics" class="metrics"></div>
+
+      <div class="kvs" id="latest-kv"></div>
+
+      <details>
+        <summary>事件明细(JSON)</summary>
+        <pre id="event-box"></pre>
+      </details>
+    </section>
+
+    <section class="panel wide">
+      <h2>模型状态</h2>
+      <div class="toolbar">
+        <button id="refresh-models">刷新模型状态</button>
+        <button id="refresh-ready">刷新就绪检查</button>
+      </div>
+      <pre id="ready-box"></pre>
+      <pre id="models-box"></pre>
+    </section>
+
+    <section class="panel wide">
+      <h2>系统日志</h2>
+      <pre id="log-box"></pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
